@@ -1,32 +1,41 @@
-import os, json, datetime, urllib.request, urllib.error
+import os, datetime, urllib.parse
 
-KEY = os.environ["GEMINI_API_KEY"]
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
-COUNT = os.environ.get("LEAD_COUNT", "10")
-today = datetime.date.today().isoformat()
+today = datetime.date.today()
+niches = ["skincare", "haircare", "fitness supplements", "fashion",
+          "jewellery", "home decor", "pet products", "baby products",
+          "coffee and tea", "gadget accessories", "yoga wear", "organic food"]
+countries = [("India", "IN"), ("USA", "US"), ("UK", "GB")]
 
-prompt = f"""Suggest {COUNT} types of potential clients for a performance marketing (paid ads) freelancer.
-Target: small to mid-size Shopify / D2C e-commerce brands in the US, UK or India that run Meta or Google ads.
-For each give:
-1. Brand type or niche
-2. Why they need a performance marketer
-3. Where to find them (Instagram, Meta Ad Library, LinkedIn)
-4. Outreach message (max 4 lines, simple friendly English, offer a free ad audit)
-Format as Markdown. Do not invent real brand names or contacts."""
+n = niches[today.toordinal() % len(niches)]
+cname, ccode = countries[today.toordinal() % len(countries)]
+q = urllib.parse.quote
 
-body = {"contents": [{"parts": [{"text": prompt}]}]}
-req = urllib.request.Request(
-    f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-    data=json.dumps(body).encode(),
-    headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
-try:
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = json.load(r)
-    text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
-except urllib.error.HTTPError as e:
-    raise SystemExit(f"API error {e.code}: {e.read().decode()[:500]}")
+google = "https://www.google.com/search?q=" + q(f"{n} brand {cname} shopify store")
+adlib = ("https://www.facebook.com/ads/library/?active_status=active&ad_type=all"
+         f"&country={ccode}&q={q(n)}&search_type=keyword_unordered")
+insta = "https://www.instagram.com/explore/tags/" + n.replace(" ", "") + "/"
 
-os.makedirs("leads", exist_ok=True)
+text = f"""# Leads - {today}
+
+**Aaj ka niche:** {n}
+**Country:** {cname}
+
+## Kaam (10-15 minute)
+1. Meta Ad Library kholo: {adlib}
+2. Dekho kaun si brands ads chala rahi hain par ads kamzor hain
+   (same creative baar baar, unclear offer, weak photo/video).
+3. Google search: {google}
+4. Instagram hashtag: {insta}
+5. 5 brands ke naam, website aur Instagram yahan note karo.
+
+## Outreach message (apne hisaab se badlo)
+Hi [Brand name], maine aapki [ek specific cheez, jaise ad ya product] dekhi,
+achhi lagi. Maine notice kiya ki [ek chhoti si improvement]. Main performance
+marketing karta hoon, aur aapko ek free ad audit dena chahunga.
+Kya main 3-4 tips share kar sakta hoon?
+"""
+
+os.makedirs("quality leads", exist_ok=True)
 with open(f"leads/{today}.md", "w", encoding="utf-8") as f:
-    f.write(f"# Leads - {today}\n\n{text}\n")
-print("Saved leads/" + today + ".md")
+    f.write(text)
+print("Saved leads/" + str(today) + ".md")
