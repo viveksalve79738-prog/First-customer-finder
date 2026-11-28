@@ -35,7 +35,7 @@ marketing karta hoon, aur aapko ek free ad audit dena chahunga.
 Kya main 3-4 tips share kar sakta hoon?
 """
 
-os.makedirs("quality leads", exist_ok=True)
+os.makedirs("leads", exist_ok=True)
 with open(f"leads/{today}.md", "w", encoding="utf-8") as f:
     f.write(text)
 print("Saved leads/" + str(today) + ".md")
