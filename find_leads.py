@@ -1,23 +1,20 @@
 import os, json, datetime, urllib.request, urllib.error
 
 KEY = os.environ["GEMINI_API_KEY"]
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
 COUNT = os.environ.get("LEAD_COUNT", "10")
 today = datetime.date.today().isoformat()
 
-prompt = f"""Find {COUNT} NEW potential clients for a performance marketing (paid ads) freelancer.
-Target: small to mid-size Shopify / D2C e-commerce brands in the US, UK or India that run Meta or Google ads but seem to manage them poorly (weak creatives, unclear offer, inconsistent ads).
-Avoid big famous brands.
-For each lead give:
-1. Brand name and website
-2. Country
-3. Why they need a performance marketer (one line, real evidence only)
-4. Public contact (email, Instagram or LinkedIn), only if publicly listed
-5. Outreach message (max 4 lines, simple friendly English, mention one specific thing about their brand, offer a free ad audit)
-Format as Markdown. Never invent contacts or facts. If unsure, write 'not found'."""
+prompt = f"""Suggest {COUNT} types of potential clients for a performance marketing (paid ads) freelancer.
+Target: small to mid-size Shopify / D2C e-commerce brands in the US, UK or India that run Meta or Google ads.
+For each give:
+1. Brand type or niche
+2. Why they need a performance marketer
+3. Where to find them (Instagram, Meta Ad Library, LinkedIn)
+4. Outreach message (max 4 lines, simple friendly English, offer a free ad audit)
+Format as Markdown. Do not invent real brand names or contacts."""
 
-body = {"contents": [{"parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}]}
+body = {"contents": [{"parts": [{"text": prompt}]}]}
 req = urllib.request.Request(
     f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
     data=json.dumps(body).encode(),
